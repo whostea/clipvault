@@ -199,6 +199,8 @@ internal sealed class Host : Form
 
     public Host()
     {
+        // Lets the rollback path be tested: a "new version" that cannot start.
+        if (Environment.GetEnvironmentVariable("CLIPVAULT_TEST_FAILSTART") == Updater.CurrentText) throw new Exception("test: start failure");
         popup = new Popup(store);
         popup.Chosen += Paste;
         CreateHandle();
@@ -484,6 +486,7 @@ internal sealed class Host : Form
             Program.Log($"update: {info.Version} downloaded, restarting when idle");
             updateVersion = info.Version.ToString();
             updateReady = true;
+            updateTimer.Interval = 2000; // start watching for an idle moment right away
             if (manual) RestartForUpdate();
         }
         catch (Exception e)
