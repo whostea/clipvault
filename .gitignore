@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+# Clipboard history is personal: never commit a data folder or a database.
+data/
+*.db
+*.db-wal
+*.db-shm
+log.txt

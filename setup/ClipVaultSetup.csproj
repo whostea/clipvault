@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ClipVaultSetup</AssemblyName>
+    <RootNamespace>ClipVaultSetup</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WFO1000;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The installer carries the published app; build.ps1 publishes it first. -->
+    <EmbeddedResource Include="..\dist\ClipVault.exe" LogicalName="ClipVault.exe" />
+  </ItemGroup>
+</Project>
