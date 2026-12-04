@@ -123,7 +123,7 @@ internal static class Program
             Updater.RollBack(e);
             return 1;
         }
-        using (host)
+        try
         {
             if (restarted && args.Length >= 3 && args[1] == "update") host.AnnounceUpdate(args[2]);
             if (a0 == "--rolledback") host.Notify("ClipVault", "An update failed to start, so the previous version was restored.");
@@ -132,7 +132,12 @@ internal static class Program
             watcher.Start();
             Application.Run();
         }
-        mutex.ReleaseMutex();
+        finally
+        {
+            // Whatever happens on the way out, the next copy (an update) must get the lock at once.
+            try { host.Dispose(); } catch (Exception e) { Log("shutdown: " + e.Message); }
+            try { mutex.ReleaseMutex(); } catch { }
+        }
         return 0;
     }
 

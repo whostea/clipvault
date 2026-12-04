@@ -47,23 +47,37 @@ internal sealed class Hooks
     /// <summary>The mouse hook only exists while the popup is on screen.</summary>
     public void WatchMouse(bool on)
     {
-        pump?.BeginInvoke(() =>
+        if (pump is not { IsDisposed: false, IsHandleCreated: true }) return;
+        try
         {
-            if (on && mouseHook == IntPtr.Zero)
-                mouseHook = Native.SetWindowsHookEx(Native.WH_MOUSE_LL, mouseProc, Native.GetModuleHandle(null), 0);
-            else if (!on && mouseHook != IntPtr.Zero) { Native.UnhookWindowsHookEx(mouseHook); mouseHook = IntPtr.Zero; }
-        });
+            pump.BeginInvoke(() =>
+            {
+                if (on && mouseHook == IntPtr.Zero)
+                    mouseHook = Native.SetWindowsHookEx(Native.WH_MOUSE_LL, mouseProc, Native.GetModuleHandle(null), 0);
+                else if (!on && mouseHook != IntPtr.Zero) { Native.UnhookWindowsHookEx(mouseHook); mouseHook = IntPtr.Zero; }
+            });
+        }
+        catch (InvalidOperationException) { } // shutting down
     }
 
+    /// <summary>
+    /// Application.Exit already ends this thread's message loop, and Windows removes a thread's hooks when
+    /// the thread goes away, so there may be nothing left to talk to: never throw on the way out.
+    /// </summary>
     public void Dispose()
     {
-        pump?.Invoke(() =>
+        try
         {
-            if (keyHook != IntPtr.Zero) Native.UnhookWindowsHookEx(keyHook);
-            if (mouseHook != IntPtr.Zero) Native.UnhookWindowsHookEx(mouseHook);
-            keyHook = mouseHook = IntPtr.Zero;
-            Application.ExitThread();
-        });
+            if (pump is { IsDisposed: false, IsHandleCreated: true })
+                pump.Invoke(() =>
+                {
+                    if (keyHook != IntPtr.Zero) Native.UnhookWindowsHookEx(keyHook);
+                    if (mouseHook != IntPtr.Zero) Native.UnhookWindowsHookEx(mouseHook);
+                    keyHook = mouseHook = IntPtr.Zero;
+                    Application.ExitThread();
+                });
+        }
+        catch (InvalidOperationException) { }
     }
 
     IntPtr KeyHook(int code, IntPtr wParam, IntPtr lParam)
